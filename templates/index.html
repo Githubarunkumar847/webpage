@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gemini Web Generator</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Ask Gemini</h1>
+    <input type="text" id="query" placeholder="e.g., How to build a to-do app in React?" />
+    <button id="generate-btn" onclick="askGemini()">Generate WebPage</button>
+    <!-- 🔽 Insert your custom ad right here -->
+    <div class="custom-ad">
+      <h2>Need AI Tools for Your Website?</h2>
+      <p>We offer AI chatbots, page generators, and automation tools for your brand.</p>
+      <a href="https://gemini-chat-app-aarv.onrender.com/" target="_blank" class="ad-btn">Get Started →</a>
+    </div>
+
+    <div id="generated-content" class="output-area"></div>
+  </div>
+
+  <script>
+    async function askGemini() {
+      const input = document.getElementById("query");
+      const button = document.getElementById("generate-btn");
+      const output = document.getElementById("generated-content");
+
+      const query = input.value.trim();
+      if (!query) {
+        output.innerHTML = "<p>Please enter a question first.</p>";
+        return;
+      }
+
+      // Disable UI during processing
+      input.disabled = true;
+      button.disabled = true;
+      button.innerText = "Generating...";
+
+      output.innerHTML = "<p>Generating your page, please wait...</p>";
+
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query }),
+        });
+
+        const data = await res.json();
+
+        if (data.html) {
+          output.innerHTML = data.html;
+        } else {
+          output.innerHTML = "<p>Error: " + data.error + "</p>";
+        }
+
+      } catch (err) {
+        output.innerHTML = "<p>Something went wrong: " + err.message + "</p>";
+      }
+
+      // Re-enable UI
+      input.disabled = false;
+      button.disabled = false;
+      button.innerText = "Generate Page";
+    }
+  </script>
+</body>
+</html>
